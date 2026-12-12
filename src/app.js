@@ -102,7 +102,50 @@
   window.addEventListener('resize', fit);
   setInterval(function () { if (clockStart) renderClock(); }, 1000);
 
+
+  // ?selftest: press the real keys through the whole deck and back, and check
+  // that nothing on any slide sticks out of the 1600 x 900 canvas. Used by tests.
+  function selftest() {
+    function press(key) { document.dispatchEvent(new KeyboardEvent('keydown', { key: key })); }
+    var totalSteps = slides.reduce(function (n, s) { return n + steps(s).length; }, 0);
+    var overflow = [];
+    show(0);
+    var fwd = 0, guard = 0;
+    function check() {
+      var box = slides[index].getBoundingClientRect();
+      Array.prototype.forEach.call(slides[index].querySelectorAll('*'), function (el) {
+        if (el.closest('.notes')) return;
+        var r = el.getBoundingClientRect();
+        if (r.width === 0 && r.height === 0) return;
+        if (r.right > box.right + 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.top < box.top - 1) {
+          if (overflow.indexOf(index + 1) < 0) overflow.push(index + 1);
+        }
+      });
+    }
+    check();
+    while (guard++ < 1000) {
+      var before = index, shownBefore = deck.querySelectorAll('.step.shown').length;
+      press('ArrowRight');
+      if (index === before && deck.querySelectorAll('.step.shown').length === shownBefore) break;
+      fwd++;
+      if (index !== before) check();
+    }
+    var forwardEnd = index + 1, back = 0;
+    guard = 0;
+    while (guard++ < 1000) {
+      var b = index, sb = deck.querySelectorAll('.step.shown').length;
+      press('ArrowLeft');
+      if (index === b && deck.querySelectorAll('.step.shown').length === sb) break;
+      back++;
+    }
+    document.body.setAttribute('data-selftest', JSON.stringify({
+      slides: slides.length, steps: totalSteps, forwardPresses: fwd, forwardEnd: forwardEnd,
+      backPresses: back, backEnd: index + 1, overflow: overflow
+    }));
+  }
+
   fit();
   var start = parseInt(location.hash.slice(1), 10);
   show(isNaN(start) ? 0 : start - 1);
+  if (location.search === '?selftest') selftest();
 })();

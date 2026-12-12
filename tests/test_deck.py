@@ -93,5 +93,30 @@ class Workflow(unittest.TestCase):
             self.assertNotRegex(on_block, rf"^\s+{trigger}:", trigger)
 
 
+CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+
+
+def selftest(width, height):
+    import json
+    out = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--force-prefers-reduced-motion",
+                          f"--window-size={width},{height}", "--virtual-time-budget=30000", "--dump-dom",
+                          INDEX.as_uri() + "?selftest"], capture_output=True, text=True, timeout=120).stdout
+    m = re.search(r'data-selftest="([^"]*)"', out)
+    return json.loads(m.group(1).replace("&quot;", '"')) if m else None
+
+
+@unittest.skipUnless(Path(CHROME).exists(), "Google Chrome not installed")
+class Browser(unittest.TestCase):
+    def test_keys_walk_every_slide_and_step_and_back(self):
+        for size in [(1920, 1080), (1366, 768), (1024, 768)]:
+            r = selftest(*size)
+            self.assertIsNotNone(r, f"{size}: selftest did not run")
+            self.assertEqual(r["forwardEnd"], r["slides"], size)
+            self.assertEqual(r["forwardPresses"], r["slides"] - 1 + r["steps"], size)
+            self.assertEqual(r["backEnd"], 1, size)
+            self.assertEqual(r["backPresses"], r["forwardPresses"], size)
+            self.assertEqual(r["overflow"], [], size)
+
+
 if __name__ == "__main__":
     unittest.main()
