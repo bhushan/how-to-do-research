@@ -1,6 +1,21 @@
-# How to Do Research, explained simply
+# How to Do Research: Research Quest
+
+**Live slides: https://bhushan.github.io/how-to-do-research/**
 
 A one hour talk for college students on how to do research: the seven steps of a research project, every major kind of research, and a plan to start in four weeks. The slides use plain words and everyday examples, so a 7 year old could follow them. The theme is a video game: a HUD with level and XP, a level up screen for each of the 7 steps, a bonus world for the kinds of research, and a boss level quiz.
+
+## What's inside
+
+| Part | Slides |
+| --- | --- |
+| Tutorial | What research is, Googling vs research, the map, our side quest |
+| Levels 1 to 7 | Wonder, Ask, Read, Guess, Test, Understand, Share |
+| Bonus world | Kinds of research: basic, applied, action, quantitative, qualitative, mixed, exploratory, descriptive, correlational, explanatory, experimental, quasi-experimental, observational, survey, case study, ethnography, historical, cross-sectional, longitudinal, lab, field, simulation, primary, secondary, systematic review, meta-analysis, theoretical, empirical, design and development |
+| Choose your character | One research question for each engineering branch |
+| Boss level | A quiz: name that research type |
+| Final level | Beginner traps, your loadout of tools, a 30 day quest, recap, Q and A |
+
+58 slides, 60 minutes planned. Every slide has speaker notes with timings.
 
 ## Present it
 
