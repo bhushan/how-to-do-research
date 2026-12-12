@@ -1,6 +1,6 @@
 # How to Do Research, explained simply
 
-A one hour talk for college students on how to do research: the seven steps of a research project, every major kind of research, and a plan to start in four weeks. The slides use plain words and everyday examples, so a 7 year old could follow them.
+A one hour talk for college students on how to do research: the seven steps of a research project, every major kind of research, and a plan to start in four weeks. The slides use plain words and everyday examples, so a 7 year old could follow them. The theme is a video game: a HUD with level and XP, a level up screen for each of the 7 steps, a bonus world for the kinds of research, and a boss level quiz.
 
 ## Present it
 

@@ -2,7 +2,13 @@
   'use strict';
   var deck = document.getElementById('deck');
   var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
-  var bar = document.getElementById('barFill');
+  var hud = document.getElementById('hud');
+  var hudLevel = document.getElementById('hudLevel');
+  var xpFill = document.getElementById('xpFill');
+  var xpNum = document.getElementById('xpNum');
+  var xpGain = document.getElementById('xpGain');
+  var calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var palette = ['#ff4d9d', '#3ee6e0', '#ffd84d', '#8cff72'];
   var counter = document.getElementById('counter');
   var drawer = document.getElementById('drawer');
   var drawerBody = document.getElementById('drawerBody');
@@ -28,13 +34,77 @@
     return m + ':' + (s < 10 ? '0' : '') + s;
   }
 
+  // Build-in order: every .pop on a slide gets its place in the sequence.
+  slides.forEach(function (s) {
+    Array.prototype.forEach.call(s.querySelectorAll('.pop'), function (el, n) { el.style.setProperty('--i', n); });
+  });
+
+  // Level up screens get a burst of pixels flying out from the centre.
+  Array.prototype.forEach.call(deck.querySelectorAll('.burst'), function (b) {
+    for (var n = 0; n < 36; n++) {
+      var a = (n / 36) * Math.PI * 2, r = 260 + (n % 5) * 70;
+      var px = document.createElement('i');
+      px.style.setProperty('--x', Math.round(Math.cos(a) * r) + 'px');
+      px.style.setProperty('--y', Math.round(Math.sin(a) * r) + 'px');
+      px.style.setProperty('--c', palette[n % palette.length]);
+      b.appendChild(px);
+    }
+  });
+
+  // A few twinkling stars behind everything.
+  var stars = document.getElementById('stars');
+  for (var st = 0; st < 40; st++) {
+    var star = document.createElement('i');
+    star.style.left = ((st * 397) % 1600) + 'px';
+    star.style.top = ((st * 233) % 900) + 'px';
+    star.style.animationDelay = (st % 7) * 0.4 + 's';
+    stars.appendChild(star);
+  }
+
+  function confetti(el) {
+    if (calm) return;
+    var box = el.getBoundingClientRect(), d = deck.getBoundingClientRect();
+    var scale = d.width / 1600;
+    var cx = (box.left + box.width / 2 - d.left) / scale, cy = (box.top + box.height / 2 - d.top) / scale;
+    for (var n = 0; n < 40; n++) {
+      var c = document.createElement('i');
+      c.className = 'confetti deco';
+      c.style.left = cx + 'px';
+      c.style.top = cy + 'px';
+      c.style.background = palette[n % palette.length];
+      c.style.setProperty('--x', Math.round((Math.random() - 0.5) * 700) + 'px');
+      c.style.setProperty('--y', Math.round((Math.random() - 0.7) * 500) + 'px');
+      c.style.setProperty('--r', Math.round(Math.random() * 720) + 'deg');
+      deck.appendChild(c);
+      setTimeout(function (x) { return function () { x.remove(); }; }(c), 1500);
+    }
+  }
+
+  function updateBoss(slide) {
+    var fill = slide.querySelector('.hp-fill');
+    if (!fill) return;
+    var all = steps(slide), done = all.filter(function (el) { return el.classList.contains('shown'); }).length;
+    fill.style.width = (100 - done / all.length * 100) + '%';
+  }
+
+  function updateHud(forward) {
+    var max = (slides.length - 1) * 100, xp = index * 100;
+    hudLevel.textContent = slides[index].dataset.hud || '';
+    hud.classList.toggle('hidden', index === 0);
+    xpFill.style.width = (xp / max * 100) + '%';
+    xpNum.textContent = xp;
+    if (forward && !calm) { xpGain.classList.remove('go'); void xpGain.offsetWidth; xpGain.classList.add('go'); }
+  }
+
   function steps(slide) { return Array.prototype.slice.call(slide.querySelectorAll('.step')); }
 
   function show(i, revealAll) {
+    var forward = i > index;
     index = Math.max(0, Math.min(slides.length - 1, i));
     slides.forEach(function (s, n) { s.classList.toggle('active', n === index); });
     steps(slides[index]).forEach(function (el) { el.classList.toggle('shown', !!revealAll); });
-    bar.style.width = ((index + 1) / slides.length * 100) + '%';
+    updateHud(forward);
+    updateBoss(slides[index]);
     counter.textContent = (index + 1) + ' / ' + slides.length;
     var notes = slides[index].querySelector('.notes');
     drawerBody.innerHTML = notes ? notes.innerHTML : '';
@@ -54,13 +124,17 @@
 
   function next() {
     var hidden = steps(slides[index]).filter(function (el) { return !el.classList.contains('shown'); });
-    if (hidden.length) { hidden[0].classList.add('shown'); return; }
+    if (hidden.length) {
+      hidden[0].classList.add('shown');
+      if (slides[index].classList.contains('boss')) { confetti(hidden[0]); updateBoss(slides[index]); }
+      return;
+    }
     if (index < slides.length - 1) show(index + 1);
   }
 
   function prev() {
     var shown = steps(slides[index]).filter(function (el) { return el.classList.contains('shown'); });
-    if (shown.length) { shown[shown.length - 1].classList.remove('shown'); return; }
+    if (shown.length) { shown[shown.length - 1].classList.remove('shown'); updateBoss(slides[index]); return; }
     if (index > 0) show(index - 1, true);
   }
 
@@ -114,7 +188,7 @@
     function check() {
       var box = slides[index].getBoundingClientRect();
       Array.prototype.forEach.call(slides[index].querySelectorAll('*'), function (el) {
-        if (el.closest('.notes')) return;
+        if (el.closest('.notes') || el.closest('.deco')) return;
         var r = el.getBoundingClientRect();
         if (r.width === 0 && r.height === 0) return;
         if (r.right > box.right + 1 || r.bottom > box.bottom + 1 || r.left < box.left - 1 || r.top < box.top - 1) {

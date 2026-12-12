@@ -22,7 +22,7 @@ class Structure(unittest.TestCase):
     def test_slide_count_fits_one_hour(self):
         n = len(slides(page()))
         self.assertGreaterEqual(n, 35)
-        self.assertLessEqual(n, 55)
+        self.assertLessEqual(n, 60)
 
     def test_every_slide_has_time_and_notes(self):
         for i, s in enumerate(slides(page()), 1):
@@ -33,6 +33,13 @@ class Structure(unittest.TestCase):
         total = sum(int(t) for t in re.findall(r'data-time="(\d+)"', page()))
         self.assertGreaterEqual(total, 3540, total)
         self.assertLessEqual(total, 3660, total)
+
+    def test_every_slide_feeds_the_game_hud(self):
+        for i, s in enumerate(slides(page()), 1):
+            self.assertRegex(s, r'data-hud="[^"]+"', f"slide {i} has no data-hud")
+
+    def test_seven_levels_plus_bonus_and_final_have_level_up_screens(self):
+        self.assertEqual(len(re.findall(r'<section class="slide levelup', page())), 9)
 
     def test_title_slide_names_the_audience(self):
         self.assertIn("TIT", slides(page())[0])
@@ -46,6 +53,21 @@ class Structure(unittest.TestCase):
                      "systematic review", "meta-analysis", "field", "simulation",
                      "theoretical", "empirical", "design"]:
             self.assertIn(word, html, word)
+
+
+class Theme(unittest.TestCase):
+    def test_fonts_are_inlined(self):
+        html = page()
+        for family in ["Unbounded", "Silkscreen", "Geist"]:
+            self.assertIn(f"font-family: '{family}'", html)
+
+    def test_reduced_motion_turns_animation_off(self):
+        self.assertIn("prefers-reduced-motion: reduce", page())
+
+    def test_slides_have_signature_animations(self):
+        html = page()
+        for cls in ["confetti", "burst", "xp-fill", "bar-grow", "dart", "coin-spin", "qr-ring"]:
+            self.assertIn(cls, html, cls)
 
 
 class Content(unittest.TestCase):

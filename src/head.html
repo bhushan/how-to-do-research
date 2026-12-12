@@ -14,10 +14,15 @@
 <body>
 <div class="stage" id="stage">
 <main class="deck" id="deck">
+<div class="stars deco" id="stars"></div>
+<div class="hud deco" id="hud" aria-hidden="true">
+  <span id="hudLevel"></span>
+  <span class="hud-xp">XP <span class="xp-track"><span class="xp-fill" id="xpFill"></span></span> <span id="xpNum"></span></span>
+</div>
+<div class="xp-gain deco" id="xpGain">+100 XP</div>
 {{slides}}
 </main>
 </div>
-<div class="bar"><div class="bar-fill" id="barFill"></div></div>
 <div class="counter" id="counter"></div>
 <aside class="drawer" id="drawer" aria-live="polite">
   <div class="drawer-head"><span id="drawerTitle"></span><span id="drawerTime"></span></div>
