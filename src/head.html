@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src data:; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>How to Do Research, explained simply</title>
+<meta name="description" content="A one hour talk on how to do research, explained so simply that a 7 year old could follow it.">
+<style>
+{{styles}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+<main class="deck" id="deck">
+{{slides}}
+</main>
+</div>
+<div class="bar"><div class="bar-fill" id="barFill"></div></div>
+<div class="counter" id="counter"></div>
+<aside class="drawer" id="drawer" aria-live="polite">
+  <div class="drawer-head"><span id="drawerTitle"></span><span id="drawerTime"></span></div>
+  <div class="drawer-body" id="drawerBody"></div>
+  <div class="drawer-keys">Right, Space: next. Left: back. N: notes. F: full screen. T: start or pause the clock. Home, End: first, last.</div>
+</aside>
+<script>
+{{scripts}}
+</script>
+</body>
+</html>
